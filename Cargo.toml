@@ -2,6 +2,7 @@
 name = "ice"
 version = "0.4.0"
 edition = "2021"
+rust-version = "1.88"
 authors = ["tamton-aquib <aquibjavedt007@gmail.com>"]
 license = "MIT"
 description = "A simple CTF tool store"

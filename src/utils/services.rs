@@ -12,7 +12,10 @@ struct Data {
 }
 
 pub fn factordb(s: &str) -> Result<String> {
-    let url = format!("https://factordb.com/api?query={}", s);
+    let url = format!(
+        "https://factordb.com/api?query={}",
+        urlencoding::encode(s.trim())
+    );
 
     let agent = ureq::AgentBuilder::new()
         .timeout(Duration::from_secs(10))
