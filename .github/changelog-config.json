@@ -1,0 +1,19 @@
+{
+  "template": "#{{CHANGELOG}}\n\n#{{UNCATEGORIZED}}",
+  "commit_template": "- #{{TITLE}}",
+  "empty_template": "- no changes",
+  "categories": [
+    { "title": "## Features", "labels": ["feat"] },
+    { "title": "## Fixes", "labels": ["fix"] },
+    { "title": "## Performance", "labels": ["perf"] },
+    { "title": "## Refactoring", "labels": ["ref", "refactor"] },
+    { "title": "## Chores", "labels": ["chore", "ci", "docs", "build", "test"] }
+  ],
+  "label_extractor": [
+    {
+      "pattern": "^(feat|fix|perf|ref|refactor|chore|ci|docs|build|test)(\\([\\w\\-\\.]+\\))?!?:[\\s\\S]*",
+      "on_property": "title",
+      "target": "$1"
+    }
+  ]
+}
