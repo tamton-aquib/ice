@@ -1,6 +1,64 @@
 use anyhow::{anyhow, Context, Result};
 use std::path::Path;
 
+pub fn strings(input: &str, min_len: usize, offsets: bool) -> Result<String> {
+    let data = crate::utils::utils::read_bytes(input)?;
+    let min_len = min_len.max(1);
+    let printable = |b: u8| b.is_ascii_graphic() || b == b' ' || b == b'\t';
+    let mut out = String::new();
+    let mut start = 0usize;
+    let mut run = String::new();
+    let flush = |run: &mut String, start: usize, out: &mut String| {
+        if run.len() >= min_len {
+            if offsets {
+                out.push_str(&format!("{:8x} ", start));
+            }
+            out.push_str(run);
+            out.push('\n');
+        }
+        run.clear();
+    };
+    for (i, &b) in data.iter().enumerate() {
+        if printable(b) {
+            if run.is_empty() {
+                start = i;
+            }
+            run.push(b as char);
+        } else {
+            flush(&mut run, start, &mut out);
+        }
+    }
+    flush(&mut run, start, &mut out);
+    Ok(out.trim_end().to_string())
+}
+
+pub fn hexdump(input: &str, limit: Option<usize>) -> Result<String> {
+    let data = crate::utils::utils::read_bytes(input)?;
+    let data = match limit {
+        Some(n) => &data[..n.min(data.len())],
+        None => &data[..],
+    };
+    let mut out = String::with_capacity(data.len() * 4 + 16);
+    for (row, chunk) in data.chunks(16).enumerate() {
+        out.push_str(&format!("{:08x}: ", row * 16));
+        for i in 0..16 {
+            match chunk.get(i) {
+                Some(b) => out.push_str(&format!("{:02x}", b)),
+                None => out.push_str("  "),
+            }
+            if i % 2 == 1 {
+                out.push(' ');
+            }
+        }
+        out.push(' ');
+        for &b in chunk {
+            out.push(if b.is_ascii_graphic() || b == b' ' { b as char } else { '.' });
+        }
+        out.push('\n');
+    }
+    Ok(out.trim_end().to_string())
+}
+
 pub fn json_format(s: &str, minify: bool) -> Result<String> {
     let v: serde_json::Value = serde_json::from_str(s).context("Invalid JSON")?;
     if minify {

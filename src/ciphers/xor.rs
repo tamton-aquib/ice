@@ -120,7 +120,7 @@ fn hamming(a: &[u8], b: &[u8]) -> u32 {
         .sum()
 }
 
-fn english_score(bytes: &[u8]) -> f64 {
+pub(crate) fn english_score(bytes: &[u8]) -> f64 {
     let mut score = 0.0f64;
     for &b in bytes {
         if b.is_ascii_alphabetic() {

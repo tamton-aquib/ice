@@ -288,7 +288,7 @@ pub enum Commands {
     HashId {
         hash: String,
     },
-    #[command(about = "Detect file type via magic bytes", aliases = ["ftype", "magic"])]
+    #[command(about = "Detect file type via magic bytes", aliases = ["ftype", "magic-bytes"])]
     Filetype {
         file: String,
     },
@@ -310,6 +310,24 @@ pub enum Commands {
     Search {
         file: String,
         query: String,
+    },
+    #[command(about = "Extract printable strings from a file or text", aliases = ["str"])]
+    Strings {
+        input: String,
+        #[arg(short = 'n', long = "min", default_value_t = 4)]
+        min: usize,
+        #[arg(short, long)]
+        offsets: bool,
+    },
+    #[command(about = "Hex dump (xxd style) of a file or text", aliases = ["xxd", "hd"])]
+    Hexdump {
+        input: String,
+        #[arg(short, long)]
+        length: Option<usize>,
+    },
+    #[command(about = "Auto-detect: try all decoders recursively and rank results", aliases = ["auto", "detect"])]
+    Magic {
+        text: String,
     },
     #[command(about = "Print the ice man page")]
     Man,
@@ -412,7 +430,10 @@ pub fn print_help() {
             ("hashid",    "Guess hash type from length/format"),
             ("filetype",  "Detect file type via magic bytes"),
             ("flag",      "Extract flag-like patterns"),
+            ("magic",     "Auto-detect and decode (tries everything)"),
             ("search",    "Search a binary file for a string"),
+            ("strings",   "Extract printable strings (-n MIN, --offsets)"),
+            ("hexdump",   "xxd-style hex dump (--length N)"),
             ("json",      "Pretty-print or minify JSON"),
             ("epoch",     "Convert unix timestamps to dates and back"),
         ]),
@@ -710,6 +731,15 @@ impl Commands {
             }
             Commands::Search { file, query } => {
                 println!("{}", analyze::read_binary(file, query)?.trim());
+            }
+            Commands::Strings { input, min, offsets } => {
+                println!("{}", analyze::strings(input, *min, *offsets)?);
+            }
+            Commands::Hexdump { input, length } => {
+                println!("{}", analyze::hexdump(input, *length)?);
+            }
+            Commands::Magic { text } => {
+                println!("{}", crate::analysis::magic::magic(text)?);
             }
             Commands::Man => {
                 print_man()?;

@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --locked
+
+      - name: Clippy
+        # module_inception is allowed until base/base.rs etc. are renamed
+        run: cargo clippy --locked --all-targets -- -D warnings -A clippy::module_inception
+
+      - name: Test
+        # check_services hits factordb.com over the network, which is flaky in CI
+        run: cargo test --locked -- --skip check_services
