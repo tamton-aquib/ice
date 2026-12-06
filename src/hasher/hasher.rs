@@ -25,41 +25,28 @@ fn hash_file<D: Digest>(path: &str) -> Result<String> {
         .collect())
 }
 
-fn hash_str<D: Digest>(s: &str) -> String {
-    let hash = D::digest(s.as_bytes());
-    hash.iter().map(|b| format!("{:02x}", b)).collect()
+fn hash_input<D: Digest>(input: &str) -> Result<String> {
+    if Path::new(input).is_file() {
+        return hash_file::<D>(input);
+    }
+    let bytes = crate::utils::utils::read_bytes(input)?;
+    Ok(D::digest(&bytes).iter().map(|b| format!("{:02x}", b)).collect())
 }
 
 pub fn md5(input: &str) -> Result<String> {
-    if Path::new(input).exists() {
-        hash_file::<Md5>(input)
-    } else {
-        Ok(hash_str::<Md5>(input))
-    }
+    hash_input::<Md5>(input)
 }
 
 pub fn sha1(input: &str) -> Result<String> {
-    if Path::new(input).exists() {
-        hash_file::<Sha1>(input)
-    } else {
-        Ok(hash_str::<Sha1>(input))
-    }
+    hash_input::<Sha1>(input)
 }
 
 pub fn sha256(input: &str) -> Result<String> {
-    if Path::new(input).exists() {
-        hash_file::<Sha256>(input)
-    } else {
-        Ok(hash_str::<Sha256>(input))
-    }
+    hash_input::<Sha256>(input)
 }
 
 pub fn sha512(input: &str) -> Result<String> {
-    if Path::new(input).exists() {
-        hash_file::<Sha512>(input)
-    } else {
-        Ok(hash_str::<Sha512>(input))
-    }
+    hash_input::<Sha512>(input)
 }
 
 pub fn hashid(s: &str) -> String {

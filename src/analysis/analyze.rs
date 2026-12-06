@@ -126,11 +126,7 @@ pub fn frequency(s: &str) -> String {
 }
 
 pub fn entropy(input: &str) -> Result<String> {
-    let data = if Path::new(input).exists() {
-        std::fs::read(Path::new(input)).context("Failed to read file")?
-    } else {
-        input.as_bytes().to_vec()
-    };
+    let data = crate::utils::utils::read_bytes(input)?;
     if data.is_empty() {
         return Ok(String::from("0.0000 bits/byte (0 bytes)"));
     }

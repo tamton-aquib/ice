@@ -3,7 +3,7 @@ use std::io::{self, IsTerminal, Read};
 
 fn main() {
     let mut args: Vec<String> = std::env::args_os()
-        .map(|s| s.into_string().unwrap())
+        .map(|s| s.to_string_lossy().into_owned())
         .collect();
 
     if args.len() == 2 && (args[1] == "-h" || args[1] == "--help") {
@@ -14,11 +14,20 @@ fn main() {
     let stdin_has_content = !io::stdin().is_terminal();
 
     if stdin_has_content {
-        let mut input = String::new();
-        io::stdin().read_to_string(&mut input).unwrap();
-        let input = input.trim();
-        if !input.is_empty() {
-            args.push(input.to_string());
+        let mut bytes = Vec::new();
+        if let Err(e) = io::stdin().read_to_end(&mut bytes) {
+            eprintln!("{}", ice::utils::color::red(&format!("Error: failed to read stdin: {}", e)));
+            std::process::exit(1);
+        }
+        match String::from_utf8(bytes) {
+            Ok(text) => {
+                let text = text.trim();
+                if !text.is_empty() {
+                    args.push(text.to_string());
+                }
+            }
+            // Binary input: keep the raw bytes for hexdump/strings/entropy/hashes.
+            Err(e) => args.push(ice::utils::utils::set_raw_stdin(e.into_bytes())),
         }
     }
 
